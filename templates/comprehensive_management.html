@@ -1,0 +1,548 @@
+
+{% extends "base.html" %}
+
+{% block title %}Quản lý Tổng hợp - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-cogs me-2"></i>
+                Quản lý Loại Máy và Hạng Mục Kiểm tra
+            </h4>
+            <a href="{{ url_for('index') }}" class="btn btn-light btn-sm float-end">
+                <i class="fas fa-arrow-left me-1"></i>
+                Quay lại
+            </a>
+        </div>
+        <div class="card-body">
+            <!-- Phần 1: Thông tin loại máy -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="border-bottom pb-2">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        Thông tin loại máy
+                    </h5>
+                </div>
+            </div>
+            
+            <form id="machineTypeForm">
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <label for="machineTypeCode" class="form-label">
+                            <i class="fas fa-barcode me-1"></i>
+                            Mã loại máy <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="machineTypeCode" name="code" 
+                               placeholder="Ví dụ: CNC_MACHINE" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="machineTypeName" class="form-label">
+                            <i class="fas fa-tag me-1"></i>
+                            Tên loại máy <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="machineTypeName" name="name" 
+                               placeholder="Ví dụ: Máy CNC" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="maintenanceCycle" class="form-label">
+                            <i class="fas fa-calendar-alt me-1"></i>
+                            Chu kỳ bảo dưỡng <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="maintenanceCycle" name="maintenance_cycle" required>
+                            <option value="">Chọn chu kỳ...</option>
+                            <option value="Hàng ngày">Hàng ngày</option>
+                            <option value="Hàng tuần">Hàng tuần</option>
+                            <option value="Hàng tháng">Hàng tháng</option>
+                            <option value="Hàng quý">Hàng quý (3 tháng)</option>
+                            <option value="6 tháng">6 tháng</option>
+                            <option value="Hàng năm">Hàng năm</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i>
+                            Lưu loại máy
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <label for="description" class="form-label">
+                            <i class="fas fa-align-left me-1"></i>
+                            Mô tả
+                        </label>
+                        <textarea class="form-control" id="description" name="description" rows="2"
+                                  placeholder="Mô tả chi tiết về loại máy..."></textarea>
+                    </div>
+                </div>
+            </form>
+
+            <hr>
+
+            <!-- Phần 2: Quản lý hạng mục kiểm tra -->
+            <div class="row mb-3">
+                <div class="col-12">
+                    <h5 class="border-bottom pb-2">
+                        <i class="fas fa-list me-2"></i>
+                        Hạng mục kiểm tra
+                    </h5>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped" id="criteriaTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 5%">#</th>
+                            <th style="width: 25%">Hạng mục kiểm tra</th>
+                            <th style="width: 30%">Tiêu chuẩn đánh giá</th>
+                            <th style="width: 25%">Phương pháp kiểm tra</th>
+                            <th style="width: 8%">Thứ tự</th>
+                            <th style="width: 7%">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="criteriaTableBody">
+                        <tr id="criteriaRowTemplate" class="criteria-row">
+                            <td class="text-center row-number">1</td>
+                            <td>
+                                <input type="text" class="form-control form-control-sm criteria-name" 
+                                       placeholder="Nhập hạng mục kiểm tra...">
+                            </td>
+                            <td>
+                                <textarea class="form-control form-control-sm criteria-standard" rows="2"
+                                          placeholder="Nhập tiêu chuẩn đánh giá..."></textarea>
+                            </td>
+                            <td>
+                                <textarea class="form-control form-control-sm criteria-method" rows="2"
+                                          placeholder="Nhập phương pháp kiểm tra..."></textarea>
+                            </td>
+                            <td>
+                                <input type="number" class="form-control form-control-sm criteria-order" 
+                                       value="0" min="0">
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-success btn-sm add-row-btn" onclick="addCriteriaRow()" title="Thêm hàng">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm remove-row-btn" onclick="removeCriteriaRow(this)" title="Xóa hàng" style="display:none;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr>
+
+            <!-- Phần 3: Chọn thiết bị -->
+            <div class="row mb-3">
+                <div class="col-12">
+                    <h5 class="border-bottom pb-2">
+                        <i class="fas fa-desktop me-2"></i>
+                        Thiết bị áp dụng
+                    </h5>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <button type="button" class="btn btn-info" onclick="showEquipmentModal()">
+                        <i class="fas fa-search me-1"></i>
+                        Chọn thiết bị
+                    </button>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="border rounded p-3" style="min-height: 100px;">
+                        <h6 class="text-muted mb-2">Thiết bị đã chọn:</h6>
+                        <div id="selectedEquipmentList">
+                            <span class="text-muted">Chưa có thiết bị nào được chọn</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút lưu tổng thể -->
+            <div class="row">
+                <div class="col-12 text-center">
+                    <button type="button" class="btn btn-primary btn-lg" onclick="saveAll()">
+                        <i class="fas fa-save me-2"></i>
+                        Lưu toàn bộ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal chọn thiết bị -->
+<div class="modal fade" id="equipmentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-desktop me-2"></i>
+                    Chọn thiết bị
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Tìm kiếm -->
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        <input type="text" class="form-control" id="equipmentSearch" 
+                               placeholder="Tìm kiếm theo mã máy hoặc tên máy...">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="button" class="btn btn-secondary" onclick="searchEquipment()">
+                            <i class="fas fa-search me-1"></i>
+                            Tìm kiếm
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Danh sách thiết bị -->
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark sticky-top">
+                            <tr>
+                                <th style="width: 10%">
+                                    <input type="checkbox" id="selectAllEquipment" onchange="toggleAllEquipment()">
+                                </th>
+                                <th style="width: 20%">Mã máy</th>
+                                <th style="width: 35%">Tên máy</th>
+                                <th style="width: 20%">Loại máy</th>
+                                <th style="width: 15%">Chu kỳ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="equipmentTableBody">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>
+                    Hủy
+                </button>
+                <button type="button" class="btn btn-primary" onclick="saveSelectedEquipment()">
+                    <i class="fas fa-check me-1"></i>
+                    Lưu lựa chọn
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let selectedEquipments = [];
+let allEquipments = [];
+
+// Thêm hàng tiêu chí mới
+function addCriteriaRow() {
+    const tableBody = document.getElementById('criteriaTableBody');
+    const template = document.getElementById('criteriaRowTemplate');
+    const newRow = template.cloneNode(true);
+    
+    // Remove ID và reset values
+    newRow.removeAttribute('id');
+    newRow.querySelectorAll('input, textarea').forEach(input => {
+        input.value = '';
+    });
+    
+    // Update row number
+    const rowCount = tableBody.children.length;
+    newRow.querySelector('.row-number').textContent = rowCount + 1;
+    
+    // Hiển thị nút xóa cho hàng mới
+    newRow.querySelector('.add-row-btn').style.display = 'none';
+    newRow.querySelector('.remove-row-btn').style.display = 'inline-block';
+    
+    tableBody.appendChild(newRow);
+    updateRowNumbers();
+}
+
+// Xóa hàng tiêu chí
+function removeCriteriaRow(btn) {
+    const row = btn.closest('tr');
+    const tableBody = document.getElementById('criteriaTableBody');
+    
+    if (tableBody.children.length > 1) {
+        row.remove();
+        updateRowNumbers();
+    }
+}
+
+// Cập nhật số thứ tự hàng
+function updateRowNumbers() {
+    const rows = document.querySelectorAll('#criteriaTableBody .criteria-row');
+    rows.forEach((row, index) => {
+        row.querySelector('.row-number').textContent = index + 1;
+        row.querySelector('.criteria-order').value = index;
+    });
+}
+
+// Hiển thị modal chọn thiết bị
+function showEquipmentModal() {
+    const modal = new bootstrap.Modal(document.getElementById('equipmentModal'));
+    loadEquipmentList();
+    modal.show();
+}
+
+// Tải danh sách thiết bị
+function loadEquipmentList() {
+    fetch('/api/equipment/all')
+        .then(response => response.json())
+        .then(data => {
+            allEquipments = data.equipments || [];
+            displayEquipmentList(allEquipments);
+        })
+        .catch(error => {
+            console.error('Error loading equipment:', error);
+            showToast('Lỗi khi tải danh sách thiết bị!', 'error');
+        });
+}
+
+// Hiển thị danh sách thiết bị
+function displayEquipmentList(equipments) {
+    const tableBody = document.getElementById('equipmentTableBody');
+    tableBody.innerHTML = '';
+    
+    equipments.forEach(equipment => {
+        const isSelected = selectedEquipments.some(sel => sel.id === equipment.id);
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>
+                <input type="checkbox" class="equipment-checkbox" value="${equipment.id}" 
+                       ${isSelected ? 'checked' : ''} onchange="toggleEquipmentSelection(${equipment.id})">
+            </td>
+            <td><strong>${equipment.code}</strong></td>
+            <td>${equipment.name}</td>
+            <td>
+                ${equipment.machine_type ? `<span class="badge bg-info">${equipment.machine_type}</span>` : '<span class="badge bg-secondary">Chưa phân loại</span>'}
+            </td>
+            <td>${equipment.maintenance_cycle || 'Chưa xác định'}</td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+// Tìm kiếm thiết bị
+function searchEquipment() {
+    const searchTerm = document.getElementById('equipmentSearch').value.toLowerCase();
+    
+    if (!searchTerm) {
+        displayEquipmentList(allEquipments);
+        return;
+    }
+    
+    const filteredEquipments = allEquipments.filter(equipment => 
+        equipment.code.toLowerCase().includes(searchTerm) ||
+        equipment.name.toLowerCase().includes(searchTerm)
+    );
+    
+    displayEquipmentList(filteredEquipments);
+}
+
+// Toggle chọn tất cả thiết bị
+function toggleAllEquipment() {
+    const selectAll = document.getElementById('selectAllEquipment');
+    const checkboxes = document.querySelectorAll('.equipment-checkbox');
+    
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = selectAll.checked;
+        const equipmentId = parseInt(checkbox.value);
+        
+        if (selectAll.checked) {
+            const equipment = allEquipments.find(eq => eq.id === equipmentId);
+            if (equipment && !selectedEquipments.some(sel => sel.id === equipmentId)) {
+                selectedEquipments.push(equipment);
+            }
+        } else {
+            selectedEquipments = selectedEquipments.filter(sel => sel.id !== equipmentId);
+        }
+    });
+}
+
+// Toggle chọn thiết bị đơn lẻ
+function toggleEquipmentSelection(equipmentId) {
+    const equipment = allEquipments.find(eq => eq.id === equipmentId);
+    const existingIndex = selectedEquipments.findIndex(sel => sel.id === equipmentId);
+    
+    if (existingIndex >= 0) {
+        selectedEquipments.splice(existingIndex, 1);
+    } else if (equipment) {
+        selectedEquipments.push(equipment);
+    }
+}
+
+// Lưu thiết bị đã chọn
+function saveSelectedEquipment() {
+    updateSelectedEquipmentDisplay();
+    bootstrap.Modal.getInstance(document.getElementById('equipmentModal')).hide();
+    showToast('Đã cập nhật danh sách thiết bị!', 'success');
+}
+
+// Cập nhật hiển thị thiết bị đã chọn
+function updateSelectedEquipmentDisplay() {
+    const container = document.getElementById('selectedEquipmentList');
+    
+    if (selectedEquipments.length === 0) {
+        container.innerHTML = '<span class="text-muted">Chưa có thiết bị nào được chọn</span>';
+        return;
+    }
+    
+    const equipmentTags = selectedEquipments.map(equipment => `
+        <span class="badge bg-primary me-1 mb-1" style="font-size: 0.9em;">
+            ${equipment.code} - ${equipment.name}
+            <button type="button" class="btn-close btn-close-white ms-1" style="font-size: 0.7em;" 
+                    onclick="removeSelectedEquipment(${equipment.id})"></button>
+        </span>
+    `).join('');
+    
+    container.innerHTML = equipmentTags;
+}
+
+// Xóa thiết bị đã chọn
+function removeSelectedEquipment(equipmentId) {
+    selectedEquipments = selectedEquipments.filter(eq => eq.id !== equipmentId);
+    updateSelectedEquipmentDisplay();
+}
+
+// Lưu loại máy
+document.getElementById('machineTypeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+    
+    fetch('/api/machine-types', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Đã lưu loại máy thành công!', 'success');
+            // Reset form nhưng giữ lại criteria và equipment đã chọn
+            document.getElementById('machineTypeForm').reset();
+        } else {
+            showToast(data.message || 'Lỗi khi lưu loại máy!', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Lỗi khi lưu loại máy!', 'error');
+    });
+});
+
+// Lưu toàn bộ
+function saveAll() {
+    // Collect machine type data
+    const machineTypeData = {
+        code: document.getElementById('machineTypeCode').value,
+        name: document.getElementById('machineTypeName').value,
+        maintenance_cycle: document.getElementById('maintenanceCycle').value,
+        description: document.getElementById('description').value
+    };
+    
+    // Collect criteria data
+    const criteriaData = [];
+    document.querySelectorAll('#criteriaTableBody .criteria-row').forEach(row => {
+        const name = row.querySelector('.criteria-name').value.trim();
+        const standard = row.querySelector('.criteria-standard').value.trim();
+        const method = row.querySelector('.criteria-method').value.trim();
+        const order = row.querySelector('.criteria-order').value;
+        
+        if (name && standard && method) {
+            criteriaData.push({
+                name: name,
+                evaluation_standard: standard,
+                evaluation_method: method,
+                order: parseInt(order) || 0
+            });
+        }
+    });
+    
+    // Validate
+    if (!machineTypeData.code || !machineTypeData.name || !machineTypeData.maintenance_cycle) {
+        showToast('Vui lòng điền đầy đủ thông tin loại máy!', 'error');
+        return;
+    }
+    
+    if (criteriaData.length === 0) {
+        showToast('Vui lòng thêm ít nhất một hạng mục kiểm tra!', 'error');
+        return;
+    }
+    
+    // Prepare data to send
+    const allData = {
+        machine_type: machineTypeData,
+        criteria: criteriaData,
+        equipments: selectedEquipments.map(eq => eq.id)
+    };
+    
+    // Send to server
+    fetch('/api/comprehensive-save', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(allData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Đã lưu toàn bộ thành công!', 'success');
+            // Reset form sau 2 giây
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            showToast(data.message || 'Lỗi khi lưu dữ liệu!', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Lỗi khi lưu dữ liệu!', 'error');
+    });
+}
+
+// Hiển thị thông báo
+function showToast(message, type) {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const toast = document.createElement('div');
+    toast.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+    }, 3000);
+}
+
+// Khởi tạo
+document.addEventListener('DOMContentLoaded', function() {
+    updateRowNumbers();
+});
+</script>
+{% endblock %}

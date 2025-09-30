@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Tiêu chuẩn Kiểm tra - {{ equipment.code }} - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Equipment Info -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-wrench me-2"></i>
+                    Thông tin Thiết bị
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>Mã thiết bị:</strong><br>
+                        <span class="text-primary">{{ equipment.code }}</span>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Tên thiết bị:</strong><br>
+                        {{ equipment.name }}
+                    </div>
+                    {% if equipment.location %}
+                    <div class="col-md-3">
+                        <strong>Vị trí:</strong><br>
+                        {{ equipment.location }}
+                    </div>
+                    {% endif %}
+                    <div class="col-md-2 text-end">
+                        <a href="{{ url_for('inspection_form', equipment_id=equipment.id) }}" 
+                           class="btn btn-success">
+                            <i class="fas fa-clipboard-check me-1"></i>
+                            Bắt đầu kiểm tra
+                        </a>
+                    </div>
+                </div>
+                {% if equipment.description %}
+                <div class="row mt-2">
+                    <div class="col-12">
+                        <strong>Mô tả:</strong><br>
+                        {{ equipment.description }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-list-check me-2"></i>
+                    {% if inspection_results %}
+                        Bảng Kết quả Kiểm tra
+                    {% else %}
+                        Bảng Tiêu chuẩn Kiểm tra
+                    {% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if inspection_results %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 3%">#</th>
+                                    <th style="width: 15%">Hạng mục kiểm tra</th>
+                                    <th style="width: 12%">Tiêu chuẩn đánh giá</th>
+                                    <th style="width: 12%">Phương pháp kiểm tra</th>
+                                    <th style="width: 8%">Đánh giá<br><small>Trước/Sau</small></th>
+                                    <th style="width: 12%">Ghi chép vấn đề thực tế</th>
+                                    <th style="width: 10%">Nguyên nhân</th>
+                                    <th style="width: 10%">Đối sách</th>
+                                    <th style="width: 8%">Thời gian thực hiện</th>
+                                    <th style="width: 10%">Người thực hiện</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for result, criteria, record in inspection_results %}
+                                <tr>
+                                    <td class="text-center">{{ criteria.order or loop.index }}</td>
+                                    <td>
+                                        <strong>{{ criteria.name }}</strong>
+                                    </td>
+                                    <td>{{ criteria.evaluation_standard }}</td>
+                                    <td>{{ criteria.evaluation_method }}</td>
+                                    <td class="text-center">
+                                        <div class="d-flex flex-column">
+                                            <span class="mb-1">
+                                                {% if result.evaluation_before %}
+                                                    <span class="badge bg-success">OK</span>
+                                                {% elif result.evaluation_before == false %}
+                                                    <span class="badge bg-danger">NG</span>
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </span>
+                                            <span>
+                                                {% if result.evaluation_after == True %}
+                                                    <span class="badge bg-success">OK</span>
+                                                {% elif result.evaluation_after == False %}
+                                                    <span class="badge bg-danger">NG</span>
+                                                {% else %}
+                                                    &nbsp;
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if result.actual_issue %}
+                                            {{ result.actual_issue }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if result.root_cause %}
+                                            {{ result.root_cause }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if result.countermeasure %}
+                                            {{ result.countermeasure }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if result.countermeasure_deadline %}
+                                            {{ result.countermeasure_deadline.strftime('%d/%m/%Y') }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if result.responsible_person %}
+                                            {{ result.responsible_person }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Inspection Info -->
+                    {% if inspection_results %}
+                    <div class="mt-3 p-3 bg-light rounded">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Ngày kiểm tra:</strong> {{ inspection_results[0][2].inspection_date.strftime('%d/%m/%Y %H:%M') }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Người kiểm tra:</strong> {{ inspection_results[0][2].inspector_name or "Chưa có thông tin" }}
+                            </div>
+                        </div>
+                        {% if inspection_results[0][2].notes %}
+                        <div class="row mt-2">
+                            <div class="col-12">
+                                <strong>Ghi chú:</strong> {{ inspection_results[0][2].notes }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                {% elif criteria %}
+                    <!-- Show criteria template when no results -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 5%">#</th>
+                                    <th style="width: 25%">Hạng mục kiểm tra</th>
+                                    <th style="width: 30%">Tiêu chuẩn đánh giá</th>
+                                    <th style="width: 30%">Phương pháp kiểm tra</th>
+                                    <th style="width: 10%">Nhóm máy</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for criterion in criteria %}
+                                <tr>
+                                    <td class="text-center">{{ criterion.order or loop.index }}</td>
+                                    <td>
+                                        <strong>{{ criterion.name }}</strong>
+                                    </td>
+                                    <td>{{ criterion.evaluation_standard }}</td>
+                                    <td>{{ criterion.evaluation_method }}</td>
+                                    <td>
+                                        {% if criterion.machine_group %}
+                                            <span class="badge bg-secondary">{{ criterion.machine_group }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                        <h5>Chưa có tiêu chuẩn kiểm tra nào</h5>
+                        <p class="text-muted">Vui lòng thêm tiêu chuẩn kiểm tra cho hệ thống.</p>
+                        <a href="{{ url_for('add_criteria') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>
+                            Thêm tiêu chuẩn kiểm tra
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('index') }}" class="btn btn-outline-primary me-2">
+                <i class="fas fa-arrow-left me-1"></i>
+                Quay lại trang chủ
+            </a>
+            <a href="{{ url_for('add_criteria') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>
+                Thêm tiêu chuẩn mới
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
